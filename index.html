@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b2a1b">
+<title>🧬 AnatomyID — التعرف التشريحي</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#141e14;--surface:#1b2a1b;--surface2:#223322;--border:#2e4430;
+  --accent:#6dbf6d;--accent2:#4a9e4a;--accent-glow:rgba(109,191,109,.12);
+  --success:#5cb85c;--warn:#e8a838;--danger:#d9534f;
+  --text:#e8f0e8;--text2:#8aab8a;--radius:14px;
+  --font:'Noto Kufi Arabic',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);direction:rtl;overscroll-behavior:none}
+.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+
+.hdr{background:linear-gradient(135deg,#162416,#1e321e);padding:10px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0}
+.hdr-icon{font-size:24px}
+.hdr-txt{flex:1}.hdr-txt h1{font-size:13px;font-weight:800;color:var(--accent);line-height:1.4}
+.hdr-txt p{font-size:9px;color:var(--text2)}
+.badge{font-size:8px;padding:2px 6px;border-radius:8px;background:var(--accent-glow);color:var(--accent);border:1px solid rgba(109,191,109,.3);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;transition:.3s}
+.dot.loading{background:var(--warn);animation:pls .8s infinite}
+.dot.ready{background:var(--success);box-shadow:0 0 8px rgba(92,184,92,.5)}
+@keyframes pls{0%,100%{opacity:1}50%{opacity:.3}}
+
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);flex-shrink:0}
+.tab{flex:1;padding:8px 2px 6px;background:0;border:0;color:var(--text2);font-family:var(--font);font-size:9px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;transition:.2s;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab span{font-size:17px}.tab.active{color:var(--accent);border-bottom-color:var(--accent);background:var(--accent-glow)}
+.content{flex:1;overflow-y:auto;padding:14px;padding-bottom:24px}
+.pnl{display:none}.pnl.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.card-t{font-size:13px;font-weight:800;color:var(--accent);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+/* Species selector cards */
+.sp-select{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.sp-card{padding:10px 6px;border:2px solid var(--border);border-radius:12px;background:var(--bg);text-align:center;cursor:pointer;transition:.15s}
+.sp-card.active{border-color:var(--accent);background:var(--accent-glow)}
+.sp-card .emoji{font-size:28px;display:block;margin-bottom:2px}
+.sp-card .name{font-size:10px;font-weight:700;color:var(--text2)}
+.sp-card.active .name{color:var(--accent)}
+
+/* Age selector */
+.age-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.age-opt{padding:6px 12px;border:1.5px solid var(--border);border-radius:8px;background:var(--bg);font-size:10px;font-weight:600;cursor:pointer;transition:.15s;color:var(--text2)}
+.age-opt.active{border-color:var(--accent);background:var(--accent-glow);color:var(--accent)}
+
+/* Anatomy tips */
+.anatomy-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px}
+.anatomy-box .tip{font-size:10px;color:var(--text2);padding:3px 0;line-height:1.5;display:flex;align-items:flex-start;gap:6px}
+.anatomy-box .tip-icon{flex-shrink:0;font-size:12px;margin-top:1px}
+
+/* Camera */
+.cam-box{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden;margin-bottom:10px;border:2px solid var(--border)}
+.cam-box video{width:100%;height:100%;object-fit:cover}
+.cam-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#555;gap:6px}
+.cam-ph span{font-size:42px}.cam-ph p{font-size:11px}
+.cam-overlay{position:absolute;inset:0;pointer-events:none}
+.cam-overlay canvas{width:100%;height:100%}
+.cam-badge{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);color:var(--accent);padding:3px 8px;border-radius:10px;font-size:10px;font-weight:700}
+.torch-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);color:#fff;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.torch-btn.on{background:var(--accent);color:#000}
+
+/* Capture button */
+.cap-btn{width:68px;height:68px;border-radius:50%;border:4px solid var(--accent);background:rgba(109,191,109,.12);color:var(--accent);font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;margin:0 auto 8px}
+.cap-btn:active{transform:scale(.9);background:var(--accent);color:#000}
+.cap-btn:disabled{opacity:.3;transform:none}
+
+.btn-row{display:flex;gap:6px;margin-bottom:10px}
+.btn{flex:1;padding:10px;border:0;border-radius:10px;font-family:var(--font);font-size:12px;font-weight:700;cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:5px}
+.btn:active{transform:scale(.96)}.btn:disabled{opacity:.35;transform:none}
+.btn-g{background:var(--accent);color:#000}
+.btn-r{background:var(--danger);color:#fff}
+.btn-o{background:0;border:2px solid var(--border);color:var(--text)}
+.btn-full{width:100%}
+
+.fg{margin-bottom:10px}
+.fl{display:block;font-size:10px;color:var(--text2);margin-bottom:3px;font-weight:600}
+.fi{width:100%;padding:9px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--font);font-size:13px;outline:0;transition:border .2s}
+.fi:focus{border-color:var(--accent)}.fi::placeholder{color:#3a4a3a}
+
+.prog{display:flex;align-items:center;gap:8px;background:var(--surface2);border-radius:10px;padding:10px;margin:8px 0;font-size:11px}
+.spin{width:15px;height:15px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;flex-shrink:0}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+.toast-c{position:fixed;top:55px;left:14px;right:14px;z-index:999}
+.toast{padding:10px 14px;border-radius:10px;margin-bottom:6px;font-size:11px;font-weight:600;animation:sld .3s}
+.toast-ok{background:var(--success);color:#fff}
+.toast-err{background:var(--danger);color:#fff}
+.toast-info{background:var(--accent);color:#000}
+@keyframes sld{from{transform:translateY(-14px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Results */
+.res-box{border-radius:12px;padding:14px;text-align:center;margin:10px 0;border:2px solid}
+.res-ok{background:rgba(92,184,92,.08);border-color:var(--success)}
+.res-no{background:rgba(217,83,79,.08);border-color:var(--danger)}
+.r-code{font-size:24px;font-weight:900;letter-spacing:2px;margin:4px 0}
+.r-pct{font-size:20px;font-weight:900}
+
+/* Feature detail */
+.feat-detail{margin-top:8px;background:var(--bg);border-radius:10px;padding:10px;text-align:right}
+.feat-r{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--border);font-size:10px}
+.feat-r:last-child{border:0}
+.feat-n{min-width:90px;font-weight:700;color:var(--text2)}
+.feat-b{flex:1;height:5px;background:var(--border);border-radius:3px;overflow:hidden}
+.feat-f{height:100%;border-radius:3px}
+.feat-v{min-width:30px;text-align:left;font-weight:700;color:var(--accent);font-size:10px}
+
+/* Animal list */
+.a-item{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:8px}
+.a-icon{width:38px;height:38px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--bg);border:1px solid var(--border)}
+.a-info{flex:1;min-width:0}
+.a-code{font-size:13px;font-weight:800;color:var(--accent)}
+.a-meta{font-size:9px;color:var(--text2);margin-top:1px}
+.a-del{width:28px;height:28px;border-radius:50%;border:0;background:rgba(217,83,79,.1);color:var(--danger);font-size:12px;cursor:pointer;flex-shrink:0}
+
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-box{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:10px;text-align:center}
+.stat-num{font-size:22px;font-weight:900;color:var(--accent)}
+.stat-lbl{font-size:9px;color:var(--text2);margin-top:2px}
+
+.search-box{position:relative;margin-bottom:10px}
+.search-box input{padding-right:30px}
+.search-ic{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--text2)}
+
+.empty{text-align:center;padding:30px 14px;color:var(--text2)}
+.empty span{font-size:40px;display:block;margin-bottom:8px}
+.empty p{font-size:11px;line-height:1.6}
+
+.content::-webkit-scrollbar{width:3px}
+.content::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* Capture instructions */
+.capture-inst{background:rgba(109,191,109,.08);border:1px solid rgba(109,191,109,.2);border-radius:10px;padding:10px;margin-bottom:10px;font-size:10px;color:var(--accent);line-height:1.6;text-align:center}
+.capture-inst strong{display:block;font-size:12px;margin-bottom:4px}
+
+/* Multi-step capture */
+.step-indicator{display:flex;gap:4px;margin-bottom:10px;justify-content:center}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:.2s}
+.step-dot.done{background:var(--success)}
+.step-dot.current{background:var(--accent);box-shadow:0 0 6px var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hdr">
+    <div class="hdr-icon">🧬</div>
+    <div class="hdr-txt">
+      <h1>AnatomyID <span class="badge">تشريحي v3</span></h1>
+      <p id="stTxt">جاري التحميل...</p>
+    </div>
+    <div id="dot" class="dot loading"></div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-t="identify" onclick="go('identify')"><span>🔍</span>تعريف</button>
+    <button class="tab" data-t="register" onclick="go('register')"><span>📸</span>تسجيل</button>
+    <button class="tab" data-t="list" onclick="go('list')"><span>📋</span>السجل</button>
+    <button class="tab" data-t="guide" onclick="go('guide')"><span>🧬</span>الدليل</button>
+    <button class="tab" data-t="settings" onclick="go('settings')"><span>⚙️</span>إعدادات</button>
+  </nav>
+
+  <div class="toast-c" id="toastC"></div>
+
+  <div class="content">
+
+    <!-- ========== IDENTIFY ========== -->
+    <div class="pnl active" id="p-identify">
+      <div class="card">
+        <div class="card-t">🧬 اختر نوع الحيوان</div>
+        <div class="sp-select" id="idSpSelect"></div>
+        <div class="age-row" id="idAgeRow"></div>
+      </div>
+
+      <div id="idAnatomyTips"></div>
+
+      <div id="idCaptureInst"></div>
+
+      <div class="card">
+        <div class="cam-box" id="idCamBox">
+          <video id="idVid" autoplay playsinline muted></video>
+          <div class="cam-ph" id="idPh"><span>📷</span><p>شغّل الكاميرا</p></div>
+          <div class="cam-overlay" id="idOv" style="display:none"><canvas id="idGuideCanvas"></canvas></div>
+          <button class="torch-btn" id="torchBtn" onclick="toggleTorch()" style="display:none">🔦</button>
+          <div class="cam-badge" id="idStepBadge" style="display:none"></div>
+        </div>
+
+        <div class="step-indicator" id="idSteps" style="display:none"></div>
+
+        <div style="text-align:center;margin-bottom:8px">
+          <button class="cap-btn" id="idCapBtn" onclick="captureId()" disabled>📸</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-g" id="idCamBtn" onclick="toggleIdCam()">📷 تشغيل</button>
+        </div>
+        <div id="idProg" style="display:none"><div class="prog"><div class="spin"></div><span id="idProgTxt">...</span></div></div>
+        <div id="idResult" style="display:none"></div>
+      </div>
+    </div>
+
+    <!-- ========== REGISTER ========== -->
+    <div class="pnl" id="p-register">
+      <div class="card">
+        <div class="card-t">📸 تسجيل حيوان جديد</div>
+        <div class="sp-select" id="regSpSelect"></div>
+        <div class="age-row" id="regAgeRow"></div>
+      </div>
+
+      <div id="regAnatomyTips"></div>
+      <div id="regCaptureInst"></div>
+
+      <div class="card">
+        <div class="cam-box">
+          <video id="regVid" autoplay playsinline muted></video>
+          <div class="cam-ph" id="regPh"><span>📷</span><p>شغّل الكاميرا</p></div>
+          <div class="cam-overlay" id="regOv" style="display:none"><canvas id="regGuideCanvas"></canvas></div>
+          <div class="cam-badge" id="regBadge" style="display:none">📸 0/3</div>
+        </div>
+        <div class="step-indicator" id="regSteps" style="display:none"></div>
+        <div style="text-align:center;margin-bottom:8px">
+          <button class="cap-btn" id="regCapBtn" onclick="captureReg()" disabled>📸</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-g" id="regCamBtn" onclick="toggleRegCam()">📷 تشغيل</button>
+        </div>
+        <div id="regProg" style="display:none"><div class="prog"><div class="spin"></div><span>استخراج البصمة التشريحية...</span></div></div>
+
+        <div class="fg">
+          <label class="fl">رقم الحيوان *</label>
+          <input type="text" class="fi" id="rTag" placeholder="الرقم البصري" dir="ltr" style="text-align:center;font-size:15px;font-weight:700;letter-spacing:2px">
+        </div>
+        <div class="fg">
+          <label class="fl">اسم (اختياري)</label>
+          <input type="text" class="fi" id="rName" placeholder="مثال: نجمة">
+        </div>
+        <div class="fg">
+          <label class="fl">ملاحظات</label>
+          <input type="text" class="fi" id="rNotes" placeholder="علامات مميزة...">
+        </div>
+        <button class="btn btn-g btn-full" onclick="regAnimal()">💾 حفظ</button>
+      </div>
+    </div>
+
+    <!-- ========== LIST ========== -->
+    <div class="pnl" id="p-list">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-num" id="stT">0</div><div class="stat-lbl">إجمالي</div></div>
+        <div class="stat-box"><div class="stat-num" id="stF">0</div><div class="stat-lbl">ببصمة تشريحية</div></div>
+      </div>
+      <div class="card" style="padding:10px"><div class="search-box"><span class="search-ic">🔍</span><input type="text" class="fi" id="searchIn" placeholder="بحث..." oninput="renderList()" style="margin:0"></div></div>
+      <div id="listEl"></div>
+    </div>
+
+    <!-- ========== ANATOMY GUIDE ========== -->
+    <div class="pnl" id="p-guide">
+      <div id="guideContent"></div>
+    </div>
+
+    <!-- ========== SETTINGS ========== -->
+    <div class="pnl" id="p-settings">
+      <div class="card">
+        <div class="card-t">⚙️ إعدادات</div>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <button class="btn btn-o" style="flex:1" onclick="exportD()">📤 تصدير</button>
+          <button class="btn btn-o" style="flex:1" onclick="document.getElementById('impF').click()">📥 استيراد</button>
+          <input type="file" id="impF" accept=".json" style="display:none" onchange="importD(event)">
+        </div>
+        <div style="margin-top:8px"><button class="btn btn-r btn-full" onclick="clearD()">🗑️ مسح الكل</button></div>
+      </div>
+      <div class="card">
+        <div class="card-t">🔬 فلسفة هذا التطبيق</div>
+        <div style="font-size:10px;color:var(--text2);line-height:1.8">
+          <p>هذا التطبيق مختلف عن التطبيقين السابقين:</p>
+          <p>🔴 App 1 + App 2: يعاملان كل الحيوانات بنفس الطريقة</p>
+          <p>🟢 <strong style="color:var(--accent)">App 3 (هذا):</strong> يتكيف تشريحياً مع كل نوع:</p>
+          <p style="padding-right:10px">• 🐄 <strong>أبقار:</strong> بصمة المخطم (فريدة كبصمة الإصبع)</p>
+          <p style="padding-right:10px">• 🐑 <strong>أغنام:</strong> تصبغات الأنف + حدود الصوف</p>
+          <p style="padding-right:10px">• 🐐 <strong>ماعز:</strong> شكل الأذن + نمط اللون + القرون</p>
+          <p style="padding-right:10px">• 🐪 <strong>إبل:</strong> الملامح الجانبية + شكل الشفة</p>
+          <p style="padding-right:10px">• 🐴 <strong>خيول:</strong> علامات الوجه (غرة/خط/لطخة)</p>
+          <p style="margin-top:6px">+ يغير إرشادات التصوير والمعايرة حسب العمر</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.15.0/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js"></script>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// SPECIES ANATOMICAL PROFILES
+// ═══════════════════════════════════════════════════════
+const PROFILES = {
+  sheep: {
+    emoji:'🐑', nameAr:'أغنام',
+    ages:[
+      {id:'lamb',name:'حمل (أقل من 6 أشهر)',threshMod:-15,noteAr:'الملامح لم تتشكل بالكامل'},
+      {id:'yearling',name:'جذع (6-12 شهر)',threshMod:-8,noteAr:'ملامح في طور التشكل'},
+      {id:'adult',name:'ثني فأكبر (سنة+)',threshMod:0,noteAr:'ملامح مستقرة ومكتملة'},
+    ],
+    captureSteps:[
+      {id:'face',name:'الوجه من الأمام',guide:'oval',guideLabel:'ركّز على الأنف والعينين',color:'#6dbf6d'},
+    ],
+    anatomy:[
+      {icon:'👃',text:'بصمة الأنف: التصبغات السوداء على الأنف فريدة لكل خروف — كبصمة الإصبع'},
+      {icon:'🐑',text:'حدود الصوف: خط الصوف على الوجه يختلف بين الأفراد (أعلى/أسفل العينين)'},
+      {icon:'👂',text:'شكل الأذن: الزاوية والطول ثابتان مع النمو'},
+      {icon:'🎨',text:'لون الوجه: أسود/أبيض/مرقط — ثابت بعد الفطام'},
+    ],
+    weights:{texture:30,color:25,spatial:20,neural:15,edge:10},
+    preprocessing:{
+      regions:[{name:'nose',x:.3,y:.55,w:.4,h:.35,weight:2.0}], // nose region gets 2x weight
+      enhanceContrast:1.4,
+    },
+  },
+  goat: {
+    emoji:'🐐', nameAr:'ماعز',
+    ages:[
+      {id:'kid',name:'جدي (أقل من 6 أشهر)',threshMod:-15,noteAr:'القرون صغيرة، الأذن لم تكتمل'},
+      {id:'yearling',name:'عمر سنة',threshMod:-5,noteAr:'القرون في نمو'},
+      {id:'adult',name:'بالغ (سنة+)',threshMod:0,noteAr:'القرون والأذن مكتملة'},
+    ],
+    captureSteps:[
+      {id:'face',name:'الوجه + الأذنين',guide:'wide_oval',guideLabel:'أظهر الأذنين كاملتين',color:'#e8a838'},
+    ],
+    anatomy:[
+      {icon:'👂',text:'شكل الأذن: أهم سمة — متدلية (نوبي) / منتصبة (شامي) / قصيرة (ألبين) — فريدة كالبصمة'},
+      {icon:'🦴',text:'القرون: زاوية الانحناء والسمك والتجاعيد مميزة لكل فرد'},
+      {icon:'🎨',text:'نمط اللون: الماعز أكثر تنوعاً من الغنم — خطوط، بقع، أقنعة'},
+      {icon:'🧔',text:'اللحية والزوائد (العثنون): وجودها وشكلها يساعد التمييز'},
+    ],
+    weights:{color:30,edge:25,spatial:20,neural:15,texture:10},
+    preprocessing:{
+      regions:[{name:'ears',x:.05,y:.0,w:.9,h:.5,weight:1.8}],
+      enhanceContrast:1.3,
+    },
+  },
+  cattle: {
+    emoji:'🐄', nameAr:'أبقار',
+    ages:[
+      {id:'calf',name:'عجل (أقل من سنة)',threshMod:-12,noteAr:'المخطم صغير والتجاعيد لم تتشكل'},
+      {id:'yearling',name:'عمر سنة-سنتين',threshMod:-5,noteAr:'المخطم في نمو'},
+      {id:'adult',name:'بالغ (سنتين+)',threshMod:0,noteAr:'بصمة المخطم مكتملة وثابتة'},
+    ],
+    captureSteps:[
+      {id:'muzzle',name:'المخطم (الأنف) عن قرب',guide:'muzzle_rect',guideLabel:'📸 قرّب جداً من فتحتي الأنف',color:'#d4922a'},
+      {id:'face',name:'الوجه كاملاً',guide:'oval',guideLabel:'الوجه من الأمام',color:'#6dbf6d'},
+    ],
+    anatomy:[
+      {icon:'👃',text:'بصمة المخطم (Muzzle Print): تجاعيد وحبيبات سطح الأنف فريدة 100% — مثبتة علمياً منذ 1921'},
+      {icon:'🎨',text:'علامات اللون: في السلالات المرقطة (هولشتاين) النمط فريد تماماً'},
+      {icon:'🦴',text:'شكل القرون: الانحناء والسمك (في السلالات ذات القرون)'},
+      {icon:'👁️',text:'محيط العين: شكل الهالة حول العين مميز'},
+    ],
+    weights:{texture:40,spatial:20,color:15,neural:15,edge:10},
+    preprocessing:{
+      regions:[{name:'muzzle',x:.2,y:.4,w:.6,h:.5,weight:3.0}],
+      enhanceContrast:1.6, // higher for muzzle texture
+    },
+  },
+  camel: {
+    emoji:'🐪', nameAr:'إبل',
+    ages:[
+      {id:'calf',name:'حوار (أقل من سنة)',threshMod:-15,noteAr:'الملامح لم تنضج'},
+      {id:'young',name:'مفرود/لقي (1-4 سنوات)',threshMod:-8,noteAr:'الملامح في نضج'},
+      {id:'adult',name:'ثني فأكبر (4+)',threshMod:0,noteAr:'ملامح ناضجة ومستقرة'},
+    ],
+    captureSteps:[
+      {id:'face',name:'الوجه من الأمام',guide:'tall_oval',guideLabel:'الوجه كاملاً',color:'#e8a838'},
+    ],
+    anatomy:[
+      {icon:'👄',text:'شكل الشفة: الشفة العليا المشقوقة لها نمط فريد — كالبصمة'},
+      {icon:'🦷',text:'الملامح الجانبية: انحناء الجبهة والأنف مميز لكل فرد'},
+      {icon:'🎨',text:'لون الشعر: تدرجات اللون على الوجه والرقبة'},
+      {icon:'👂',text:'شكل الأذن: صغيرة لكن الزاوية والشعر عليها مميز'},
+      {icon:'🏷️',text:'الوسم (Brand): إن وُجد — علامة تقليدية إضافية'},
+    ],
+    weights:{spatial:30,color:25,neural:20,edge:15,texture:10},
+    preprocessing:{
+      regions:[{name:'lip',x:.25,y:.6,w:.5,h:.3,weight:1.5}],
+      enhanceContrast:1.3,
+    },
+  },
+  horse: {
+    emoji:'🐴', nameAr:'خيول',
+    ages:[
+      {id:'foal',name:'مُهر (أقل من سنة)',threshMod:-12,noteAr:'علامات الوجه قد تتغير قليلاً'},
+      {id:'young',name:'شبل (1-3 سنوات)',threshMod:-5,noteAr:'العلامات شبه مستقرة'},
+      {id:'adult',name:'بالغ (3+)',threshMod:0,noteAr:'علامات مستقرة تماماً'},
+    ],
+    captureSteps:[
+      {id:'face',name:'الوجه من الأمام',guide:'horse_oval',guideLabel:'أظهر علامات الوجه (غرة/خط/لطخة)',color:'#6dbf6d'},
+    ],
+    anatomy:[
+      {icon:'⭐',text:'الغرة (Star): بقعة بيضاء على الجبهة — شكلها فريد تماماً'},
+      {icon:'📏',text:'الخط (Stripe/Strip): خط أبيض من الجبهة للأنف — عرضه ومساره مميز'},
+      {icon:'⚪',text:'اللطخة (Blaze): علامة بيضاء عريضة — حدودها كالبصمة'},
+      {icon:'🌀',text:'الزوبعة (Whorl): دوامة الشعر على الجبهة — موقعها واتجاهها فريد'},
+      {icon:'👃',text:'لون المخطم: وردي/أسود/مرقط — ثابت'},
+    ],
+    weights:{color:30,spatial:30,edge:15,neural:15,texture:10},
+    preprocessing:{
+      regions:[{name:'forehead',x:.2,y:.1,w:.6,h:.5,weight:2.0}],
+      enhanceContrast:1.4,
+    },
+  },
+};
+
+const ANIMAL_KW=['sheep','lamb','ram','ewe','goat','cattle','cow','bull','ox','calf','camel','dromedary','horse','stallion','mare','hen','rooster','chicken','poultry','llama','alpaca','donkey','buffalo','bison','collie','shepherd','retriever','bighorn','ibex','gazelle','antelope','deer','angora','merino','sorrel','arabian','tusker'];
+
+let curSpecies='sheep', curAge='adult';
+let db=[], mnet=null, mdlReady=false;
+let idStream=null,regStream=null,idOn=false,regOn=false;
+let regFeatures=[],regCount=0;
+let torchTrack=null,torchState=false;
+let idCaptureStep=0;
+let idStepFeatures=[];
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+(async()=>{
+  loadDB();
+  buildSpeciesSelectors();
+  updateAnatomyUI('identify');
+  updateAnatomyUI('register');
+  renderGuide();
+  renderList();
+  try{
+    if(typeof mobilenet!=='undefined'&&typeof tf!=='undefined'){
+      mnet=await mobilenet.load({version:2,alpha:1.0});
+      mdlReady=true;
+    }
+  }catch(e){console.error(e)}
+  const d=document.getElementById('dot'),t=document.getElementById('stTxt');
+  if(mdlReady){d.className='dot ready';t.textContent='النموذج جاهز ✓ (وضع تشريحي)';}
+  else{d.className='dot loading';t.textContent='خطأ في التحميل';}
+})();
+
+function saveDB(){try{localStorage.setItem('anatID_db',JSON.stringify(db))}catch(e){}}
+function loadDB(){try{const s=localStorage.getItem('anatID_db');if(s)db=JSON.parse(s)}catch(e){}}
+
+function go(t){
+  if(t!=='identify'&&idOn)toggleIdCam();
+  if(t!=='register'&&regOn)toggleRegCam();
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.t===t));
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.toggle('active',p.id==='p-'+t));
+  if(t==='list')renderList();
+}
+
+function toast(m,ty='info'){const c=document.getElementById('toastC'),t=document.createElement('div');t.className='toast toast-'+(ty==='success'?'ok':ty==='error'?'err':'info');t.textContent=m;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';setTimeout(()=>t.remove(),300)},3000)}
+
+// ═══════════════════════════════════════════════════════
+// SPECIES & AGE SELECTION
+// ═══════════════════════════════════════════════════════
+function buildSpeciesSelectors(){
+  const html=Object.entries(PROFILES).map(([k,p])=>`<div class="sp-card ${k===curSpecies?'active':''}" data-sp="${k}" onclick="selectSpecies('${k}',this)"><div class="emoji">${p.emoji}</div><div class="name">${p.nameAr}</div></div>`).join('');
+  document.getElementById('idSpSelect').innerHTML=html;
+  document.getElementById('regSpSelect').innerHTML=html.replace(/onclick="selectSpecies/g,'onclick="selectSpecies');
+  buildAgeSelector();
+}
+
+function selectSpecies(sp,el){
+  curSpecies=sp;
+  // Update both selectors
+  document.querySelectorAll('.sp-card').forEach(c=>c.classList.toggle('active',c.dataset.sp===sp));
+  curAge=PROFILES[sp].ages[PROFILES[sp].ages.length-1].id; // default to adult
+  buildAgeSelector();
+  updateAnatomyUI('identify');
+  updateAnatomyUI('register');
+  // Reset capture steps
+  idCaptureStep=0;idStepFeatures=[];regFeatures=[];regCount=0;
+  updateGuideOverlay();
+}
+
+function buildAgeSelector(){
+  const ages=PROFILES[curSpecies].ages;
+  const html=ages.map(a=>`<div class="age-opt ${a.id===curAge?'active':''}" onclick="selectAge('${a.id}',this)">${a.name}</div>`).join('');
+  document.getElementById('idAgeRow').innerHTML=html;
+  document.getElementById('regAgeRow').innerHTML=html;
+}
+
+function selectAge(age,el){
+  curAge=age;
+  document.querySelectorAll('.age-opt').forEach(o=>o.classList.toggle('active',o.dataset?.id===age||o.textContent.includes(PROFILES[curSpecies].ages.find(a=>a.id===age)?.name)));
+  // Re-highlight
+  buildAgeSelector();
+}
+
+function updateAnatomyUI(context){
+  const p=PROFILES[curSpecies];
+  const prefix=context==='identify'?'id':'reg';
+
+  // Anatomy tips
+  const tipsEl=document.getElementById(prefix+'AnatomyTips');
+  tipsEl.innerHTML=`<div class="anatomy-box">
+    <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:6px">🧬 السمات التشريحية — ${p.emoji} ${p.nameAr}:</div>
+    ${p.anatomy.map(a=>`<div class="tip"><span class="tip-icon">${a.icon}</span><span>${a.text}</span></div>`).join('')}
+  </div>`;
+
+  // Capture instructions
+  const steps=p.captureSteps;
+  const instEl=document.getElementById(prefix+'CaptureInst');
+  instEl.innerHTML=`<div class="capture-inst">
+    <strong>📸 طريقة التصوير — ${p.nameAr}:</strong>
+    ${steps.map((s,i)=>`الخطوة ${i+1}: ${s.name} — ${s.guideLabel}`).join('<br>')}
+    ${p.ages.find(a=>a.id===curAge)?.noteAr?`<br>⚠️ العمر: ${p.ages.find(a=>a.id===curAge).noteAr}`:''}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// GUIDE OVERLAY — Species-specific shapes
+// ═══════════════════════════════════════════════════════
+function updateGuideOverlay(){
+  drawGuide('idGuideCanvas','identify');
+  drawGuide('regGuideCanvas','register');
+}
+
+function drawGuide(canvasId,context){
+  const canvas=document.getElementById(canvasId);
+  if(!canvas)return;
+  const p=PROFILES[curSpecies];
+  const step=context==='identify'?p.captureSteps[Math.min(idCaptureStep,p.captureSteps.length-1)]:p.captureSteps[0];
+  const w=canvas.width=canvas.parentElement.clientWidth;
+  const h=canvas.height=canvas.parentElement.clientHeight;
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);
+
+  // Dark overlay
+  ctx.fillStyle='rgba(0,0,0,0.45)';
+  ctx.fillRect(0,0,w,h);
+
+  // Cut out guide shape
+  ctx.globalCompositeOperation='destination-out';
+  ctx.fillStyle='white';
+
+  const cx=w/2,cy=h/2;
+
+  switch(step.guide){
+    case 'oval':
+      drawEllipse(ctx,cx,cy,w*0.32,h*0.38);break;
+    case 'wide_oval':
+      drawEllipse(ctx,cx,cy,w*0.4,h*0.32);break;
+    case 'tall_oval':
+      drawEllipse(ctx,cx,cy,w*0.28,h*0.42);break;
+    case 'horse_oval':
+      drawEllipse(ctx,cx,cy-h*0.02,w*0.25,h*0.42);break;
+    case 'muzzle_rect':
+      roundRect(ctx,cx-w*0.2,cy+h*0.05,w*0.4,h*0.3,12);break;
+    default:
+      drawEllipse(ctx,cx,cy,w*0.3,h*0.35);
+  }
+
+  // Border
+  ctx.globalCompositeOperation='source-over';
+  ctx.strokeStyle=step.color||'#6dbf6d';
+  ctx.lineWidth=2;
+  ctx.setLineDash([8,6]);
+
+  switch(step.guide){
+    case 'oval':
+      strokeEllipse(ctx,cx,cy,w*0.32,h*0.38);break;
+    case 'wide_oval':
+      strokeEllipse(ctx,cx,cy,w*0.4,h*0.32);break;
+    case 'tall_oval':
+      strokeEllipse(ctx,cx,cy,w*0.28,h*0.42);break;
+    case 'horse_oval':
+      strokeEllipse(ctx,cx,cy-h*0.02,w*0.25,h*0.42);break;
+    case 'muzzle_rect':
+      ctx.beginPath();ctx.roundRect(cx-w*0.2,cy+h*0.05,w*0.4,h*0.3,12);ctx.stroke();break;
+    default:
+      strokeEllipse(ctx,cx,cy,w*0.3,h*0.35);
+  }
+
+  // Anatomical markers for cattle muzzle
+  if(step.guide==='muzzle_rect'){
+    ctx.setLineDash([]);
+    ctx.strokeStyle='rgba(232,168,56,0.5)';
+    ctx.lineWidth=1;
+    // Nostril indicators
+    ctx.beginPath();ctx.arc(cx-w*0.08,cy+h*0.18,8,0,Math.PI*2);ctx.stroke();
+    ctx.beginPath();ctx.arc(cx+w*0.08,cy+h*0.18,8,0,Math.PI*2);ctx.stroke();
+  }
+
+  // Label
+  ctx.setLineDash([]);
+  ctx.font='bold 11px "Noto Kufi Arabic"';
+  ctx.textAlign='center';
+  ctx.fillStyle='rgba(0,0,0,0.7)';
+  const ly=step.guide==='muzzle_rect'?cy+h*0.4:cy+h*0.42;
+  const tw=ctx.measureText(step.guideLabel).width;
+  ctx.fillRect(cx-tw/2-8,ly-8,tw+16,20);
+  ctx.fillStyle=step.color||'#6dbf6d';
+  ctx.fillText(step.guideLabel,cx,ly+5);
+}
+
+function drawEllipse(ctx,cx,cy,rx,ry){ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.fill()}
+function strokeEllipse(ctx,cx,cy,rx,ry){ctx.beginPath();ctx.ellipse(cx,cy,rx,ry,0,0,Math.PI*2);ctx.stroke()}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill()}
+
+// ═══════════════════════════════════════════════════════
+// CAMERA
+// ═══════════════════════════════════════════════════════
+async function startCam(vid,ph){
+  try{
+    const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:960}}});
+    vid.srcObject=s;await vid.play();ph.style.display='none';
+    const vt=s.getVideoTracks()[0];if(vt.getCapabilities?.()?.torch){torchTrack=vt;document.getElementById('torchBtn').style.display='flex'}
+    return s;
+  }catch(e){toast('تعذر فتح الكاميرا','error');return null}
+}
+function stopCam(s,vid,ph){if(s)s.getTracks().forEach(t=>t.stop());vid.srcObject=null;ph.style.display='flex';torchTrack=null;torchState=false;document.getElementById('torchBtn').style.display='none'}
+async function toggleTorch(){if(!torchTrack)return;torchState=!torchState;try{await torchTrack.applyConstraints({advanced:[{torch:torchState}]})}catch(e){};document.getElementById('torchBtn').classList.toggle('on',torchState)}
+function grabFrame(vid){const c=document.createElement('canvas');c.width=vid.videoWidth||640;c.height=vid.videoHeight||480;c.getContext('2d').drawImage(vid,0,0,c.width,c.height);return c}
+
+async function toggleIdCam(){
+  const v=document.getElementById('idVid'),ph=document.getElementById('idPh'),ov=document.getElementById('idOv'),btn=document.getElementById('idCamBtn'),cap=document.getElementById('idCapBtn');
+  if(idOn){stopCam(idStream,v,ph);idStream=null;idOn=false;ov.style.display='none';btn.innerHTML='📷 تشغيل';btn.className='btn btn-g';cap.disabled=true}
+  else{idStream=await startCam(v,ph);if(idStream){idOn=true;ov.style.display='block';btn.innerHTML='⏹ إيقاف';btn.className='btn btn-r';cap.disabled=false;setTimeout(()=>updateGuideOverlay(),100);updateStepUI('id')}}
+}
+
+async function toggleRegCam(){
+  const v=document.getElementById('regVid'),ph=document.getElementById('regPh'),ov=document.getElementById('regOv'),btn=document.getElementById('regCamBtn'),cap=document.getElementById('regCapBtn'),badge=document.getElementById('regBadge');
+  if(regOn){stopCam(regStream,v,ph);regStream=null;regOn=false;ov.style.display='none';badge.style.display='none';btn.innerHTML='📷 تشغيل';btn.className='btn btn-g';cap.disabled=true}
+  else{regStream=await startCam(v,ph);if(regStream){regOn=true;ov.style.display='block';badge.style.display='block';btn.innerHTML='⏹ إيقاف';btn.className='btn btn-r';cap.disabled=false;setTimeout(()=>updateGuideOverlay(),100);updRegBadge()}}
+}
+
+function updateStepUI(prefix){
+  const steps=PROFILES[curSpecies].captureSteps;
+  const stepsEl=document.getElementById(prefix+'Steps');
+  if(steps.length>1){
+    stepsEl.style.display='flex';
+    stepsEl.innerHTML=steps.map((s,i)=>`<div class="step-dot ${i<idCaptureStep?'done':i===idCaptureStep?'current':''}"></div>`).join('');
+    const badge=document.getElementById(prefix+'StepBadge');
+    if(badge){badge.style.display='block';badge.textContent=steps[Math.min(idCaptureStep,steps.length-1)].name;}
+  }else{stepsEl.style.display='none'}
+}
+
+function updRegBadge(){
+  const total=PROFILES[curSpecies].captureSteps.length*3; // 3 photos per step
+  document.getElementById('regBadge').textContent=`📸 ${regCount}/${total}`;
+}
+
+// ═══════════════════════════════════════════════════════
+// SPECIES-SPECIFIC FEATURE EXTRACTION
+// ═══════════════════════════════════════════════════════
+
+function extractAnatomicalFeatures(canvas,species){
+  const p=PROFILES[species];
+  const feats={};
+
+  // 1. TEXTURE (LBP-like) — weighted by species region
+  feats.texture=extractTexture(canvas,p);
+
+  // 2. COLOR HISTOGRAM (HSV)
+  feats.color=extractColorHSV(canvas,p);
+
+  // 3. SPATIAL GRID (5x5 for more detail)
+  feats.spatial=extractSpatialGrid(canvas,p);
+
+  // 4. NEURAL (MobileNet)
+  feats.neural=extractNeural(canvas);
+
+  // 5. EDGE (Sobel orientation)
+  feats.edge=extractEdge(canvas,p);
+
+  feats.species=species;
+  return feats;
+}
+
+function getCropRegion(canvas,p){
+  const w=canvas.width,h=canvas.height;
+  // Default center crop
+  let cx=(w-w*0.65)/2,cy=(h-h*0.65)/2,cw=w*0.65,ch=h*0.65;
+  // If species has priority region, also extract that
+  return{cx,cy,cw,ch};
+}
+
+// Texture: simplified LBP
+function extractTexture(canvas,profile){
+  const w=canvas.width,h=canvas.height;
+  const sz=Math.min(w,h)*0.6;
+  const ox=(w-sz)/2,oy=(h-sz)/2;
+  const c2=document.createElement('canvas');c2.width=80;c2.height=80;
+  const ctx=c2.getContext('2d');
+
+  // Apply region weighting for species
+  if(profile.preprocessing.regions.length>0){
+    const r=profile.preprocessing.regions[0];
+    const rx=ox+sz*r.x,ry=oy+sz*r.y,rw=sz*r.w,rh=sz*r.h;
+    ctx.drawImage(canvas,rx,ry,rw,rh,0,0,80,80);
+  }else{
+    ctx.drawImage(canvas,ox,oy,sz,sz,0,0,80,80);
+  }
+
+  // Enhance contrast for texture
+  const imgData=ctx.getImageData(0,0,80,80);
+  const d=imgData.data;
+  const gray=new Float32Array(80*80);
+  const cm=profile.preprocessing.enhanceContrast;
+  for(let i=0;i<gray.length;i++){
+    const g=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+    gray[i]=Math.max(0,Math.min(255,((g-128)*cm)+128));
+  }
+
+  // LBP: 8-neighbor binary pattern histogram (256 bins reduced to 32 uniform patterns)
+  const hist=new Float32Array(32);
+  for(let y=1;y<79;y++){
+    for(let x=1;x<79;x++){
+      const c=gray[y*80+x];
+      let code=0;
+      if(gray[(y-1)*80+x-1]>=c)code|=1;
+      if(gray[(y-1)*80+x]>=c)code|=2;
+      if(gray[(y-1)*80+x+1]>=c)code|=4;
+      if(gray[y*80+x+1]>=c)code|=8;
+      if(gray[(y+1)*80+x+1]>=c)code|=16;
+      if(gray[(y+1)*80+x]>=c)code|=32;
+      if(gray[(y+1)*80+x-1]>=c)code|=64;
+      if(gray[y*80+x-1]>=c)code|=128;
+      hist[code%32]++;
+    }
+  }
+  let sum=0;for(const v of hist)sum+=v;
+  if(sum>0)for(let i=0;i<hist.length;i++)hist[i]/=sum;
+  return Array.from(hist);
+}
+
+function extractColorHSV(canvas,profile){
+  const w=canvas.width,h=canvas.height;
+  const sz=Math.min(w,h)*0.65;
+  const ox=(w-sz)/2,oy=(h-sz)/2;
+  const c2=document.createElement('canvas');c2.width=80;c2.height=80;
+  c2.getContext('2d').drawImage(canvas,ox,oy,sz,sz,0,0,80,80);
+  const d=c2.getContext('2d').getImageData(0,0,80,80).data;
+  const hBins=12,sBins=4,vBins=3;
+  const hist=new Float32Array(hBins*sBins);
+  for(let i=0;i<d.length;i+=4){
+    const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255;
+    const mx=Math.max(r,g,b),mn=Math.min(r,g,b),delta=mx-mn;
+    let hue=0,sat=mx===0?0:delta/mx;
+    if(delta!==0){if(mx===r)hue=((g-b)/delta)%6;else if(mx===g)hue=(b-r)/delta+2;else hue=(r-g)/delta+4;hue*=60;if(hue<0)hue+=360}
+    const hi=Math.min(hBins-1,Math.floor(hue/30));
+    const si=Math.min(sBins-1,Math.floor(sat*sBins));
+    hist[hi*sBins+si]++;
+  }
+  let sum=0;for(const v of hist)sum+=v;
+  if(sum>0)for(let i=0;i<hist.length;i++)hist[i]/=sum;
+  return Array.from(hist);
+}
+
+function extractSpatialGrid(canvas,profile){
+  const w=canvas.width,h=canvas.height;
+  const sz=Math.min(w,h)*0.65;
+  const ox=(w-sz)/2,oy=(h-sz)/2;
+  const c2=document.createElement('canvas');c2.width=80;c2.height=80;
+  c2.getContext('2d').drawImage(canvas,ox,oy,sz,sz,0,0,80,80);
+  const d=c2.getContext('2d').getImageData(0,0,80,80).data;
+  const grid=[];const G=5,cs=16;
+  for(let gy=0;gy<G;gy++){
+    for(let gx=0;gx<G;gx++){
+      let rr=0,gg=0,bb=0,n=0;
+      for(let y=gy*cs;y<Math.min((gy+1)*cs,80);y++){
+        for(let x=gx*cs;x<Math.min((gx+1)*cs,80);x++){
+          const i=(y*80+x)*4;rr+=d[i];gg+=d[i+1];bb+=d[i+2];n++;
+        }
+      }
+      // Weight certain grid cells based on species anatomy
+      let w2=1.0;
+      if(profile.preprocessing.regions.length>0){
+        const r=profile.preprocessing.regions[0];
+        const gcx=(gx+0.5)/G,gcy=(gy+0.5)/G;
+        if(gcx>=r.x&&gcx<=r.x+r.w&&gcy>=r.y&&gcy<=r.y+r.h)w2=r.weight;
+      }
+      grid.push((rr/n/255)*w2,(gg/n/255)*w2,(bb/n/255)*w2);
+    }
+  }
+  return grid;
+}
+
+function extractNeural(canvas){
+  if(!mnet)return null;
+  return tf.tidy(()=>{
+    const w=canvas.width,h=canvas.height;
+    const sz=Math.min(w,h)*0.65;
+    const cx=(w-sz)/2,cy=(h-sz)/2;
+    const tmp=document.createElement('canvas');tmp.width=224;tmp.height=224;
+    tmp.getContext('2d').drawImage(canvas,cx,cy,sz,sz,0,0,224,224);
+    const img=tf.browser.fromPixels(tmp).div(255.0).expandDims(0);
+    return Array.from(mnet.infer(img,true).dataSync());
+  });
+}
+
+function extractEdge(canvas,profile){
+  const w=canvas.width,h=canvas.height;
+  const sz=Math.min(w,h)*0.6;
+  const ox=(w-sz)/2,oy=(h-sz)/2;
+  const c2=document.createElement('canvas');c2.width=64;c2.height=64;
+  c2.getContext('2d').drawImage(canvas,ox,oy,sz,sz,0,0,64,64);
+  const d=c2.getContext('2d').getImageData(0,0,64,64).data;
+  const gray=new Float32Array(64*64);
+  for(let i=0;i<gray.length;i++)gray[i]=0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2];
+  const bins=16,hist=new Float32Array(bins);
+  for(let y=1;y<63;y++){
+    for(let x=1;x<63;x++){
+      const gx=gray[y*64+x+1]-gray[y*64+x-1];
+      const gy=gray[(y+1)*64+x]-gray[(y-1)*64+x];
+      const mag=Math.sqrt(gx*gx+gy*gy);
+      let ang=Math.atan2(gy,gx)*180/Math.PI;if(ang<0)ang+=360;
+      hist[Math.min(bins-1,Math.floor(ang/(360/bins)))]+=mag;
+    }
+  }
+  let sum=0;for(const v of hist)sum+=v;
+  if(sum>0)for(let i=0;i<hist.length;i++)hist[i]/=sum;
+  return Array.from(hist);
+}
+
+// ═══════════════════════════════════════════════════════
+// COMPARISON — Species-weighted
+// ═══════════════════════════════════════════════════════
+function cosine(a,b){if(!a||!b||a.length!==b.length)return 0;let d=0,na=0,nb=0;for(let i=0;i<a.length;i++){d+=a[i]*b[i];na+=a[i]*a[i];nb+=b[i]*b[i]};return(na===0||nb===0)?0:d/(Math.sqrt(na)*Math.sqrt(nb))}
+function histInt(a,b){if(!a||!b||a.length!==b.length)return 0;let s=0;for(let i=0;i<a.length;i++)s+=Math.min(a[i],b[i]);return s}
+
+function compareAnatomical(f1,f2,species){
+  const w=PROFILES[species].weights;
+  const scores={
+    texture:histInt(f1.texture,f2.texture)*100,
+    color:histInt(f1.color,f2.color)*100,
+    spatial:cosine(f1.spatial,f2.spatial)*100,
+    neural:(f1.neural&&f2.neural)?cosine(f1.neural,f2.neural)*100:0,
+    edge:histInt(f1.edge,f2.edge)*100,
+  };
+  const tw=w.texture+w.color+w.spatial+w.neural+w.edge;
+  const combined=(scores.texture*w.texture+scores.color*w.color+scores.spatial*w.spatial+scores.neural*w.neural+scores.edge*w.edge)/(tw||1);
+  return{combined:Math.round(combined*100)/100,scores};
+}
+
+// ═══════════════════════════════════════════════════════
+// ANIMAL CHECK
+// ═══════════════════════════════════════════════════════
+async function checkAnimal(canvas){
+  if(!mnet)return{ok:true,label:'?',conf:0};
+  try{const ps=await mnet.classify(canvas,5);for(const p of ps){if(ANIMAL_KW.some(k=>p.className.toLowerCase().includes(k))&&p.probability>0.05)return{ok:true,label:p.className,conf:Math.round(p.probability*100)}};return{ok:false,label:ps[0]?.className||'?',conf:Math.round((ps[0]?.probability||0)*100)}}catch(e){return{ok:true,label:'?',conf:0}}
+}
+
+// ═══════════════════════════════════════════════════════
+// IDENTIFY
+// ═══════════════════════════════════════════════════════
+async function captureId(){
+  if(!idOn||!mdlReady)return;
+  const canvas=grabFrame(document.getElementById('idVid'));
+  if(navigator.vibrate)navigator.vibrate(50);
+  const prog=document.getElementById('idProg');prog.style.display='block';
+
+  try{
+    document.getElementById('idProgTxt').textContent='فحص الصورة...';
+    const ac=await checkAnimal(canvas);
+    if(!ac.ok){
+      prog.style.display='none';
+      document.getElementById('idResult').innerHTML=`<div class="res-box res-no"><div style="font-size:34px;margin-bottom:6px">🚫</div><div style="font-size:13px;font-weight:700;color:var(--danger)">ليست صورة حيوان!</div><div style="font-size:10px;color:var(--text2);margin-top:4px">تم اكتشاف: ${ac.label} (${ac.conf}%)</div></div>`;
+      document.getElementById('idResult').style.display='block';
+      toast('ليست صورة حيوان!','error');return;
+    }
+
+    document.getElementById('idProgTxt').textContent=`استخراج البصمة التشريحية — ${PROFILES[curSpecies].nameAr}...`;
+    const feat=extractAnatomicalFeatures(canvas,curSpecies);
+
+    const matches=db.filter(a=>a.species===curSpecies&&a.features&&a.features.length>0);
+    if(!matches.length){prog.style.display='none';toast('لا يوجد '+PROFILES[curSpecies].nameAr+' مسجلين','error');return}
+
+    document.getElementById('idProgTxt').textContent='مقارنة تشريحية...';
+    const ageObj=PROFILES[curSpecies].ages.find(a=>a.id===curAge);
+    const threshMod=ageObj?ageObj.threshMod:0;
+    const effectiveThresh=60+threshMod;
+
+    const results=matches.map(a=>{
+      let bestScore=0,bestBD=null;
+      for(const sf of a.features){
+        const{combined,scores}=compareAnatomical(feat,sf,curSpecies);
+        if(combined>bestScore){bestScore=combined;bestBD=scores}
+      }
+      return{...a,score:bestScore,bd:bestBD};
+    }).sort((a,b)=>b.score-a.score);
+
+    prog.style.display='none';
+    const best=results[0],second=results[1]||null;
+    const gap=second?best.score-second.score:0;
+    const found=best.score>=effectiveThresh&&(matches.length<2?best.score>=75:gap>=3);
+
+    const w=PROFILES[curSpecies].weights;
+    const featNames={texture:'👃 نسيج/بصمة',color:'🎨 لون',spatial:'🗺️ مكاني',neural:'🧠 عصبي',edge:'📐 حواف'};
+
+    const div=document.getElementById('idResult');
+    div.innerHTML=`
+      ${matches.length<3?`<div style="font-size:9px;color:var(--warn);background:rgba(232,168,56,.1);padding:5px;border-radius:8px;margin-bottom:6px;border:1px solid rgba(232,168,56,.2)">⚠️ ${matches.length} ${PROFILES[curSpecies].nameAr} مسجل — الدقة تتحسن مع المزيد</div>`:''}
+      <div class="res-box ${found?'res-ok':'res-no'}">
+        ${found?`
+          <div style="font-size:34px;margin-bottom:4px">${PROFILES[curSpecies].emoji}</div>
+          <div style="font-size:10px;color:var(--text2)">تم التعرف — بصمة تشريحية (${PROFILES[curSpecies].nameAr})</div>
+          <div class="r-code" style="color:var(--success)">${best.tag}</div>
+          ${best.name?`<div style="font-size:12px">${best.name}</div>`:''}
+          <div class="r-pct" style="color:var(--success);margin-top:4px">${best.score.toFixed(1)}%</div>
+          <div style="font-size:9px;color:var(--text2)">🔬 ${ac.label} | حد العمر: ${effectiveThresh}%</div>
+        `:`
+          <div style="font-size:34px;margin-bottom:6px">❌</div>
+          <div style="font-size:12px;font-weight:700;color:var(--danger)">لم يتم التعرف</div>
+          <div style="font-size:10px;color:var(--text2);margin-top:4px">أقرب: ${best.tag} (${best.score.toFixed(1)}%)${second?` | ثاني: ${second.tag} (${second.score.toFixed(1)}%)`:''}</div>
+          <div style="font-size:9px;color:var(--text2)">حد العمر: ${effectiveThresh}%</div>
+        `}
+      </div>
+      ${best.bd?`<div class="feat-detail">
+        <div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:4px">📊 تفاصيل البصمة التشريحية (الأوزان حسب ${PROFILES[curSpecies].nameAr}):</div>
+        ${Object.entries(best.bd).map(([k,v])=>{const c=v>65?'var(--success)':v>35?'var(--warn)':'var(--danger)';return`<div class="feat-r"><div class="feat-n">${featNames[k]||k} <span style="font-size:8px;color:var(--text2)">(${w[k]}%)</span></div><div class="feat-b"><div class="feat-f" style="width:${v}%;background:${c}"></div></div><div class="feat-v">${v.toFixed(0)}%</div></div>`}).join('')}
+      </div>`:''}
+      ${results.length>1?`<div class="card" style="margin-top:8px;padding:8px"><div style="font-size:10px;font-weight:700;color:var(--text2);margin-bottom:4px">ترتيب التطابق:</div>${results.slice(0,5).map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid var(--border);font-size:10px"><span style="font-weight:700;color:${i===0&&found?'var(--success)':'var(--text)'}">${PROFILES[r.species]?.emoji||'🐾'} ${r.tag}</span><span style="color:var(--accent);font-weight:700">${r.score.toFixed(1)}%</span></div>`).join('')}</div>`:''}`;
+    div.style.display='block';
+    if(found){toast('تم التعرف ✓','success');if(navigator.vibrate)navigator.vibrate([100,50,100])}
+  }catch(e){prog.style.display='none';toast('خطأ','error');console.error(e)}
+}
+
+// ═══════════════════════════════════════════════════════
+// REGISTER
+// ═══════════════════════════════════════════════════════
+async function captureReg(){
+  if(!regOn||!mdlReady)return;
+  const totalNeeded=PROFILES[curSpecies].captureSteps.length*3;
+  if(regCount>=totalNeeded){toast('اكتملت الصور','info');return}
+  const canvas=grabFrame(document.getElementById('regVid'));
+  if(navigator.vibrate)navigator.vibrate(50);
+  document.getElementById('regProg').style.display='block';
+  try{
+    const ac=await checkAnimal(canvas);
+    if(!ac.ok){document.getElementById('regProg').style.display='none';toast(`🚫 ليست صورة حيوان (${ac.label})`,'error');return}
+    const feat=extractAnatomicalFeatures(canvas,curSpecies);
+    regFeatures.push(feat);regCount++;updRegBadge();
+    document.getElementById('regProg').style.display='none';
+    toast(`✅ ${regCount}/${totalNeeded} — ${ac.label}`,'success');
+    if(regCount>=totalNeeded){document.getElementById('regCapBtn').disabled=true;toast('اكتملت! أدخل البيانات واضغط حفظ','info')}
+  }catch(e){document.getElementById('regProg').style.display='none';toast('خطأ','error')}
+}
+
+function regAnimal(){
+  const tag=document.getElementById('rTag').value.trim();
+  const name=document.getElementById('rName').value.trim();
+  const notes=document.getElementById('rNotes').value.trim();
+  if(!tag){toast('أدخل الرقم','error');return}
+  if(db.some(a=>a.tag.toLowerCase()===tag.toLowerCase())){toast('مسجل مسبقاً','error');return}
+  db.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),tag,name,species:curSpecies,age:curAge,notes,features:[...regFeatures],createdAt:new Date().toISOString()});
+  saveDB();
+  document.getElementById('rTag').value='';document.getElementById('rName').value='';document.getElementById('rNotes').value='';
+  regFeatures=[];regCount=0;updRegBadge();if(regOn)toggleRegCam();
+  toast(`تم تسجيل: ${tag} ✓`,'success');renderList();
+}
+
+// ═══════════════════════════════════════════════════════
+// LIST
+// ═══════════════════════════════════════════════════════
+function renderList(){
+  const q=(document.getElementById('searchIn')?.value||'').trim().toLowerCase();
+  const f=db.filter(a=>!q||a.tag.toLowerCase().includes(q)||(a.name||'').toLowerCase().includes(q));
+  document.getElementById('stT').textContent=db.length;
+  document.getElementById('stF').textContent=db.filter(a=>a.features.length>0).length;
+  const el=document.getElementById('listEl');
+  if(!f.length){el.innerHTML=`<div class="empty"><span>${db.length?'🔍':'🐾'}</span><p>${db.length?'لا نتائج':'لا حيوانات مسجلة'}</p></div>`;return}
+  el.innerHTML=f.map(a=>`<div class="a-item"><div class="a-icon">${PROFILES[a.species]?.emoji||'🐾'}</div><div class="a-info"><div class="a-code">${a.tag}</div><div class="a-meta">${a.name?a.name+' • ':''}${PROFILES[a.species]?.nameAr||a.species} • ${PROFILES[a.species]?.ages.find(ag=>ag.id===a.age)?.name||a.age||''}</div><div style="font-size:8px;color:var(--text2)">${a.features.length?'🧬 '+a.features.length+' بصمة تشريحية':'📝 رقم فقط'} • ${new Date(a.createdAt).toLocaleDateString('ar-EG')}</div></div><button class="a-del" onclick="delA('${a.id}')">🗑</button></div>`).join('');
+}
+function delA(id){if(!confirm('حذف؟'))return;db=db.filter(a=>a.id!==id);saveDB();renderList();toast('تم','info')}
+
+// ═══════════════════════════════════════════════════════
+// ANATOMY GUIDE TAB
+// ═══════════════════════════════════════════════════════
+function renderGuide(){
+  const el=document.getElementById('guideContent');
+  el.innerHTML=Object.entries(PROFILES).map(([k,p])=>`
+    <div class="card">
+      <div class="card-t">${p.emoji} ${p.nameAr} — الدليل التشريحي</div>
+      <div class="anatomy-box" style="margin:0">
+        ${p.anatomy.map(a=>`<div class="tip"><span class="tip-icon">${a.icon}</span><span>${a.text}</span></div>`).join('')}
+      </div>
+      <div style="margin-top:8px;font-size:9px;color:var(--text2)">
+        <strong>أوزان البصمة:</strong>
+        👃 نسيج ${p.weights.texture}% |
+        🎨 لون ${p.weights.color}% |
+        🗺️ مكاني ${p.weights.spatial}% |
+        🧠 عصبي ${p.weights.neural}% |
+        📐 حواف ${p.weights.edge}%
+      </div>
+      <div style="margin-top:4px;font-size:9px;color:var(--text2)">
+        <strong>خطوات التصوير:</strong> ${p.captureSteps.map(s=>s.name).join(' → ')}
+      </div>
+      <div style="margin-top:4px;font-size:9px;color:var(--text2)">
+        <strong>الأعمار:</strong> ${p.ages.map(a=>`${a.name} (${a.threshMod>=0?'+':''}${a.threshMod}%)`).join(' | ')}
+      </div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════════════
+function exportD(){const d=JSON.stringify({db,app:'AnatomyID_v3',exportDate:new Date().toISOString()},null,2);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download=`anatomy-id-${new Date().toISOString().slice(0,10)}.json`;a.click();toast('تم التصدير','success')}
+function importD(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{try{const d=JSON.parse(e.target.result);if(d.db){if(!confirm(`استيراد ${d.db.length}؟`))return;db=d.db;saveDB();renderList();toast(`تم ${db.length}`,'success')}}catch(e){toast('خطأ','error')}};r.readAsText(f);ev.target.value=''}
+function clearD(){if(!confirm('مسح الكل؟'))return;db=[];saveDB();renderList();toast('تم','info')}
+</script>
+</body>
+</html>
